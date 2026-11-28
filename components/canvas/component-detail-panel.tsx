@@ -15,6 +15,7 @@ import { AIChatPanel } from '@/components/ai/ai-chat-panel';
 interface ComponentDetailPanelProps {
     componentId: string;
     onClose: () => void;
+    variant?: 'overlay' | 'dock';
 }
 
 interface RiskFactor {
@@ -67,7 +68,7 @@ interface ComponentData {
     }>;
 }
 
-export function ComponentDetailPanel({ componentId, onClose }: ComponentDetailPanelProps) {
+export function ComponentDetailPanel({ componentId, onClose, variant = 'overlay' }: ComponentDetailPanelProps) {
     const [component, setComponent] = useState<ComponentData | null>(null);
     const [riskMetrics, setRiskMetrics] = useState<RiskMetrics | null>(null);
     const [loading, setLoading] = useState(true);
@@ -123,6 +124,10 @@ export function ComponentDetailPanel({ componentId, onClose }: ComponentDetailPa
         fetchComponentDetails();
     }, [componentId]);
 
+    const frameClass = variant === 'dock'
+        ? 'relative h-full w-80 shrink-0 overflow-y-auto border-l border-neutral-200 bg-white dark:border-neutral-800 dark:bg-zinc-950'
+        : 'fixed right-0 top-0 z-50 h-full w-96 overflow-y-auto border-l border-gray-200 bg-white shadow-xl dark:border-gray-800 dark:bg-gray-950';
+
     if (loading) {
         const LoadingContent = (
             <div className="flex items-center justify-center h-full min-h-[200px]">
@@ -141,7 +146,7 @@ export function ComponentDetailPanel({ componentId, onClose }: ComponentDetailPa
         }
 
         return (
-            <div className="fixed right-0 top-0 h-full w-96 bg-white dark:bg-gray-950 shadow-xl border-l border-gray-200 dark:border-gray-800 p-6 overflow-y-auto z-50">
+            <div className={`${frameClass} p-6`}>
                 {LoadingContent}
             </div>
         );
@@ -174,7 +179,7 @@ export function ComponentDetailPanel({ componentId, onClose }: ComponentDetailPa
         }
 
         return (
-            <div className="fixed right-0 top-0 h-full w-96 bg-white dark:bg-gray-950 shadow-xl border-l border-gray-200 dark:border-gray-800 p-6 overflow-y-auto z-50">
+            <div className={`${frameClass} p-6`}>
                 {ErrorContent}
             </div>
         );
@@ -439,7 +444,7 @@ export function ComponentDetailPanel({ componentId, onClose }: ComponentDetailPa
     // Desktop: Side panel
     return (
         <>
-            <div className="fixed right-0 top-0 h-full w-96 bg-white dark:bg-gray-950 shadow-xl border-l border-gray-200 dark:border-gray-800 overflow-y-auto z-50">
+            <div className={frameClass}>
                 <div className="p-6">
                     {PanelContent}
                 </div>
@@ -457,20 +462,6 @@ export function ComponentDetailPanel({ componentId, onClose }: ComponentDetailPa
                 />
             )}
 
-            {/* AI Chat Panel */}
-            {component && (
-                <AIChatPanel
-                    isOpen={isAIChatOpen}
-                    onClose={() => setIsAIChatOpen(false)}
-                    componentContext={{
-                        componentId: component.componentId,
-                        componentName: component.name,
-                        projectId: component.projectId,
-                    }}
-                />
-            )}
-
-            {/* AI Chat Panel */}
             {component && (
                 <AIChatPanel
                     isOpen={isAIChatOpen}

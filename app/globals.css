@@ -537,6 +537,23 @@
     @apply italic;
 }
 
+/* Tailwind's preflight and the global border color restyle tldraw's canvas,
+   toolbar, and the style controls on the right. Keep those inside the editor. */
+.tl-board,
+.tl-board .tl-container {
+    height: 100%;
+    width: 100%;
+    min-width: 0;
+    background: transparent;
+}
+
+.tl-container img,
+.tl-container svg,
+.tl-container canvas,
+.tl-container video {
+    max-width: none;
+}
+
 .prose hr {
     @apply my-4 border-border;
 }

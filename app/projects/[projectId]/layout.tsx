@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import { Project, Team, TeamMember, User } from "@prisma/client";
 import { Loader2 } from "lucide-react";
 import { ProjectHeader } from "@/components/project/project-header";
@@ -22,8 +22,10 @@ export default function ProjectLayout({
     children: React.ReactNode;
 }) {
     const params = useParams();
+    const pathname = usePathname();
     const router = useRouter();
     const projectId = params.projectId as string;
+    const isCanvas = pathname?.includes("/canvas") ?? false;
     const [project, setProject] = useState<ProjectWithRelations | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState("");
@@ -97,7 +99,7 @@ export default function ProjectLayout({
             />
 
             {/* Main Content Area */}
-            <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+            <div className="flex-1 flex flex-col min-w-0 min-h-0 h-full overflow-hidden">
                 {/* Project Header - Fixed height */}
                 <div className="flex-shrink-0">
                     <ProjectHeader
@@ -113,8 +115,8 @@ export default function ProjectLayout({
                 </div>
 
                 {/* Page Content - Takes remaining space with scroll */}
-                <main className="flex-1 overflow-hidden">
-                    <div className="h-full p-4 md:p-6 overflow-auto">
+                <main className="flex-1 min-h-0 overflow-hidden">
+                    <div className={isCanvas ? "h-full min-h-0 overflow-hidden" : "h-full p-4 md:p-6 overflow-auto"}>
                         {children}
                     </div>
                 </main>

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
+import { ensureDefaultTeam } from "@/lib/auth-utils";
 import { z } from "zod";
 
 const registerSchema = z.object({
@@ -40,6 +41,18 @@ export async function POST(request: Request) {
                 name,
             },
         });
+
+        try {
+            const teamId = await ensureDefaultTeam(user.id);
+            if (!user.defaultTeamId) {
+                await prisma.user.update({
+                    where: { id: user.id },
+                    data: { defaultTeamId: teamId },
+                });
+            }
+        } catch (teamError) {
+            console.error("Registration created the user but not a personal team:", teamError);
+        }
 
         return NextResponse.json(
             {
