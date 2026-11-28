@@ -28,7 +28,7 @@ export default function JacobJonesPage() {
 						<h1 className="text-4xl font-bold mb-4">Jacob Jones</h1>
 						<p className="text-xl text-muted-foreground mb-6">CEO</p>
 						<p className="text-lg leading-relaxed">
-							Leading Synkora's vision for AI-powered collaboration. Jacob brings years of experience
+							Leading Synkora&apos;s vision for AI-powered collaboration. Jacob brings years of experience
 							in building innovative technology solutions that empower teams to work smarter and faster.
 						</p>
 					</div>

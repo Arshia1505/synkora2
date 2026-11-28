@@ -1,5 +1,6 @@
 import { prisma } from "./prisma";
-import { ActivityType } from "@prisma/client";
+import type { ActivityType } from "@/types";
+import { serializeJson } from "./json-storage";
 
 export async function logActivity(
     projectId: string,
@@ -11,7 +12,7 @@ export async function logActivity(
             data: {
                 projectId,
                 type,
-                data,
+                data: serializeJson(data),
             },
         });
     } catch (error) {

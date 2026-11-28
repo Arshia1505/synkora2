@@ -1,7 +1,7 @@
 "use client";
 
 import { useSession } from "next-auth/react";
-import { Role } from "@prisma/client";
+import { Role } from "@/types";
 
 export function useAuth() {
     const { data: session, status } = useSession();

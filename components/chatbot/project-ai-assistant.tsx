@@ -152,7 +152,7 @@ export function ProjectAIAssistant({ projectId, projectName }: ProjectAIAssistan
                     <div className="text-center text-muted-foreground py-8">
                         <Bot className="h-12 w-12 mx-auto mb-3 opacity-50" />
                         <p className="text-sm">
-                            Hi! I'm your AI assistant. Ask me about:
+                            Hi! I&apos;m your AI assistant. Ask me about:
                         </p>
                         <ul className="text-xs mt-2 space-y-1">
                             <li>• Task management and organization</li>

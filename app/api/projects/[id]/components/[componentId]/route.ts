@@ -58,7 +58,7 @@ export async function GET(
         });
 
         if (!canvas) {
-            return NextResponse.json({ error: 'Canvas not found' }, { status: 404 });
+            return NextResponse.json({ error: 'Architecture Map not found' }, { status: 404 });
         }
 
         // Check access
@@ -119,7 +119,7 @@ export async function PATCH(
         });
 
         if (!canvas) {
-            return NextResponse.json({ error: 'Canvas not found' }, { status: 404 });
+            return NextResponse.json({ error: 'Architecture Map not found' }, { status: 404 });
         }
 
         const project = canvas.project;
@@ -199,7 +199,7 @@ export async function DELETE(
         });
 
         if (!canvas) {
-            return NextResponse.json({ error: 'Canvas not found' }, { status: 404 });
+            return NextResponse.json({ error: 'Architecture Map not found' }, { status: 404 });
         }
 
         const project = canvas.project;

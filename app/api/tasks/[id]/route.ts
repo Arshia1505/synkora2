@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { serializeJson } from "@/lib/json-storage";
 import { z } from "zod";
 
 const updateTaskSchema = z.object({
@@ -118,11 +119,11 @@ export async function PATCH(
             data: {
                 projectId: task.projectId,
                 type: "TASK_UPDATED",
-                data: {
+                data: serializeJson({
                     taskId: updatedTask.id,
                     taskTitle: updatedTask.title,
                     changes: validatedData,
-                },
+                }),
             },
         });
 
@@ -132,10 +133,10 @@ export async function PATCH(
                 data: {
                     projectId: task.projectId,
                     type: "TASK_COMPLETED",
-                    data: {
+                    data: serializeJson({
                         taskId: updatedTask.id,
                         taskTitle: updatedTask.title,
-                    },
+                    }),
                 },
             });
         }

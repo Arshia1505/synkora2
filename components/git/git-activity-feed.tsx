@@ -274,7 +274,7 @@ export function GitActivityFeed({ projectId, onExplainCommit }: GitActivityFeedP
                         <div className="space-y-3">
                             {commits.length === 0 ? (
                                 <div className="text-center py-12 text-muted-foreground">
-                                    No commits found. Click "Sync Now" to fetch commits.
+                                    No commits found. Click &quot;Sync Now&quot; to fetch commits.
                                 </div>
                             ) : (
                                 <>

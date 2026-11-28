@@ -6,7 +6,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlserver"
   url      = env("DATABASE_URL")
 }
 
@@ -25,7 +25,7 @@ model User {
   sessions      Session[]
   teamMembers   TeamMember[]
   defaultTeamId String?
-  defaultTeam   Team?        @relation(fields: [defaultTeamId], references: [id])
+  defaultTeam   Team?        @relation(fields: [defaultTeamId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   tasks         Task[]       @relation("AssignedTasks")
   createdTasks  Task[]       @relation("CreatedTasks")
   aiMessages    AIMessage[]
@@ -77,7 +77,7 @@ model TeamMember {
   id        String   @id @default(cuid())
   teamId    String
   userId    String
-  role      Role     @default(EDITOR)
+  role      String   @default("EDITOR")
   createdAt DateTime @default(now())
 
   team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
@@ -90,8 +90,8 @@ model TeamInvitation {
   id        String           @id @default(cuid())
   teamId    String
   email     String
-  role      Role             @default(EDITOR)
-  status    InvitationStatus @default(PENDING)
+  role      String           @default("EDITOR")
+  status    String           @default("PENDING")
   invitedBy String
   createdAt DateTime         @default(now())
   expiresAt DateTime
@@ -100,12 +100,6 @@ model TeamInvitation {
 
   @@unique([teamId, email])
   @@index([email, status])
-}
-
-enum Role {
-  OWNER
-  EDITOR
-  VIEWER
 }
 
 model Project {
@@ -132,8 +126,8 @@ model ProjectInvitation {
   id        String           @id @default(cuid())
   projectId String
   email     String
-  role      Role             @default(EDITOR)
-  status    InvitationStatus @default(PENDING)
+  role      String           @default("EDITOR")
+  status    String           @default("PENDING")
   invitedBy String
   createdAt DateTime         @default(now())
   expiresAt DateTime
@@ -144,20 +138,13 @@ model ProjectInvitation {
   @@index([email, status])
 }
 
-enum InvitationStatus {
-  PENDING
-  ACCEPTED
-  REJECTED
-  EXPIRED
-}
-
 // Kanban and Tasks
 model Task {
   id          String       @id @default(cuid())
   title       String
   description String?      @db.Text
-  status      TaskStatus   @default(TODO)
-  priority    TaskPriority @default(MEDIUM)
+  status      String       @default("TODO")
+  priority    String       @default("MEDIUM")
   position    Int
   projectId   String
   assigneeId  String?
@@ -167,30 +154,17 @@ model Task {
   updatedAt   DateTime     @updatedAt
 
   project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  assignee  User?   @relation("AssignedTasks", fields: [assigneeId], references: [id])
-  createdBy User    @relation("CreatedTasks", fields: [createdById], references: [id])
+  assignee  User?   @relation("AssignedTasks", fields: [assigneeId], references: [id], onUpdate: NoAction)
+  createdBy User    @relation("CreatedTasks", fields: [createdById], references: [id], onUpdate: NoAction)
 
   @@index([projectId, status])
-}
-
-enum TaskStatus {
-  TODO
-  IN_PROGRESS
-  UNDER_REVIEW
-  DONE
-}
-
-enum TaskPriority {
-  LOW
-  MEDIUM
-  HIGH
 }
 
 // Canvas (Architecture Map)
 model Canvas {
   id        String   @id @default(cuid())
   projectId String   @unique
-  state     Json // Stores canvas objects and state
+  state     String   @default("{}") @db.NVarChar(Max) // JSON-encoded canvas state
   version   Int      @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -207,8 +181,8 @@ model Component {
   name        String
   type        String // 'service', 'library', 'database', 'external', 'ui'
   description String?  @db.Text
-  position    Json // { x: number, y: number }
-  metadata    Json? // Additional component metadata
+  position    String   @db.NVarChar(Max) // JSON-encoded { x: number, y: number }
+  metadata    String?  @db.NVarChar(Max) // JSON-encoded component metadata
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -230,16 +204,16 @@ model DecisionRecord {
   decision     String         @db.Text
   rationale    String         @db.Text
   consequences String         @db.Text
-  status       DecisionStatus @default(PROPOSED)
+  status       String         @default("PROPOSED")
   supersededBy String?
   supersedes   String?
   createdBy    String
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
-  tags         String[]
+  tags         String         @default("[]") @db.NVarChar(Max) // JSON-encoded string array
 
   project             Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  supersededByRecord  DecisionRecord?     @relation("DecisionSupersession", fields: [supersededBy], references: [id], onDelete: SetNull)
+  supersededByRecord  DecisionRecord?     @relation("DecisionSupersession", fields: [supersededBy], references: [id], onDelete: NoAction, onUpdate: NoAction)
   supersedesRecords   DecisionRecord[]    @relation("DecisionSupersession")
   componentDecisions  ComponentDecision[]
   decisionMarkdowns   DecisionMarkdown[]
@@ -247,13 +221,6 @@ model DecisionRecord {
   @@index([projectId])
   @@index([status])
   @@index([createdAt])
-}
-
-enum DecisionStatus {
-  PROPOSED
-  ACCEPTED
-  DEPRECATED
-  SUPERSEDED
 }
 
 // Junction table for Component-Decision linking
@@ -264,7 +231,7 @@ model ComponentDecision {
   linkedAt       DateTime @default(now())
 
   component Component      @relation(fields: [componentId], references: [id], onDelete: Cascade)
-  decision  DecisionRecord @relation(fields: [decisionId], references: [id], onDelete: Cascade)
+  decision  DecisionRecord @relation(fields: [decisionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@unique([componentId, decisionId])
   @@index([componentId])
@@ -293,7 +260,7 @@ model ComponentMarkdown {
   linkedAt       DateTime @default(now())
 
   component Component    @relation(fields: [componentId], references: [id], onDelete: Cascade)
-  markdown  MarkdownFile @relation(fields: [markdownId], references: [id], onDelete: Cascade)
+  markdown  MarkdownFile @relation(fields: [markdownId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@unique([componentId, markdownId])
   @@index([componentId])
@@ -308,7 +275,7 @@ model DecisionMarkdown {
   linkedAt       DateTime @default(now())
 
   decision DecisionRecord @relation(fields: [decisionId], references: [id], onDelete: Cascade)
-  markdown MarkdownFile   @relation(fields: [markdownId], references: [id], onDelete: Cascade)
+  markdown MarkdownFile   @relation(fields: [markdownId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@unique([decisionId, markdownId])
   @@index([decisionId])
@@ -324,9 +291,9 @@ model ComponentCommit {
   taggedAt       DateTime @default(now())
   autoDetected   Boolean  @default(false)
 
-  component    Component     @relation(fields: [componentId], references: [id], onDelete: Cascade)
-  repository   GitRepository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
-  commit       GitCommit     @relation(fields: [commitSha, repositoryId], references: [sha, repositoryId], onDelete: Cascade)
+  component    Component     @relation(fields: [componentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  repository   GitRepository @relation(fields: [repositoryId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  commit       GitCommit     @relation(fields: [repositoryId, commitSha], references: [repositoryId, sha], onDelete: NoAction, onUpdate: NoAction)
 
   @@unique([componentId, commitSha])
   @@index([componentId])
@@ -338,7 +305,7 @@ model ComponentCommit {
 model Spreadsheet {
   id        String   @id @default(cuid())
   projectId String   @unique
-  data      Json // Stores cell data and formulas
+  data      String   @db.NVarChar(Max) // JSON-encoded cell data and formulas
   category  String?  // Category: metrics, configurations, models
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -388,7 +355,7 @@ model AIMessage {
   projectId String?
   role      String // 'user' or 'assistant'
   content   String   @db.Text
-  context   Json? // Additional context data
+  context   String?  @db.NVarChar(Max) // JSON-encoded additional context data
   createdAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -398,8 +365,8 @@ model AIMessage {
 model Activity {
   id        String       @id @default(cuid())
   projectId String
-  type      ActivityType
-  data      Json
+  type      String
+  data      String   @db.NVarChar(Max) // JSON-encoded activity data
   createdAt DateTime     @default(now())
 
   project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
@@ -407,23 +374,12 @@ model Activity {
   @@index([projectId, createdAt])
 }
 
-enum ActivityType {
-  TASK_CREATED
-  TASK_UPDATED
-  TASK_COMPLETED
-  GIT_COMMIT
-  MARKDOWN_CREATED
-  MARKDOWN_UPDATED
-  AI_SUGGESTION
-  MEMBER_JOINED
-}
-
 // Contextual Discussions
 model Discussion {
   id          String         @id @default(cuid())
   projectId   String
   title       String
-  anchorType  AnchorType
+  anchorType  String
   anchorId    String // ComponentID, DecisionID, or Git SHA
   createdBy   String
   createdAt   DateTime       @default(now())
@@ -447,9 +403,3 @@ model DiscussionMessage {
   @@index([discussionId])
 }
 
-enum AnchorType {
-  COMPONENT
-  DECISION
-  COMMIT
-  PULL_REQUEST
-}

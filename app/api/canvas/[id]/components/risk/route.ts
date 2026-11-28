@@ -50,7 +50,7 @@ export async function GET(
 
         if (!canvas) {
             return NextResponse.json(
-                { error: 'Canvas not found' },
+                { error: 'Architecture Map not found' },
                 { status: 404 }
             );
         }
@@ -89,7 +89,7 @@ export async function GET(
 
         return NextResponse.json({ riskMap });
     } catch (error) {
-        console.error('Error calculating canvas component risks:', error);
+        console.error('Error calculating Architecture Map component risks:', error);
         return NextResponse.json(
             { error: 'Failed to calculate risk metrics' },
             { status: 500 }

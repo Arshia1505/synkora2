@@ -1,7 +1,7 @@
 "use client";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Activity, ActivityType } from "@prisma/client";
+import type { Activity } from "@prisma/client";
 import {
     CheckCircle2,
     FileText,
@@ -21,7 +21,7 @@ interface ActivityFeedProps {
     })[];
 }
 
-function getActivityIcon(type: ActivityType) {
+function getActivityIcon(type: string) {
     switch (type) {
         case "TASK_CREATED":
             return <ListTodo className="h-4 w-4" />;
@@ -44,7 +44,13 @@ function getActivityIcon(type: ActivityType) {
 }
 
 function getActivityMessage(activity: Activity): string {
-    const data = activity.data as any;
+    let data: Record<string, unknown>;
+    try {
+        data = JSON.parse(activity.data);
+    } catch {
+        console.error(`Invalid JSON in Activity.data for activity ${activity.id}`);
+        return "Activity occurred";
+    }
 
     switch (activity.type) {
         case "TASK_CREATED":

@@ -1,6 +1,6 @@
 const { createServer } = require("http");
 const { Server } = require("socket.io");
-const { verify } = require("jsonwebtoken");
+const { authenticateSocket } = require("./lib/socket-auth");
 
 // Configuration
 const WS_PORT = parseInt(process.env.WS_PORT || "3001", 10);
@@ -51,34 +51,7 @@ const io = new Server(httpServer, {
 // Map<projectId, Map<socketId, { userId, userName, userImage, joinedAt }>>
 const projectRooms = new Map();
 
-// Middleware for authentication
-io.use(async (socket, next) => {
-  try {
-    const token = socket.handshake.auth.token;
-
-    if (!token) {
-      return next(new Error("Authentication required"));
-    }
-
-    // Verify the JWT token
-    const decoded = verify(token, NEXTAUTH_SECRET);
-
-    if (!decoded || !decoded.id) {
-      return next(new Error("Invalid token"));
-    }
-
-    // Attach user info to socket
-    socket.userId = decoded.id;
-    socket.userName = decoded.name || "Anonymous";
-    socket.userEmail = decoded.email;
-    socket.userImage = decoded.picture || decoded.image;
-
-    next();
-  } catch (error) {
-    console.error("Socket authentication error:", error.message);
-    next(new Error("Authentication failed"));
-  }
-});
+io.use(authenticateSocket);
 
 // Connection handler
 io.on("connection", (socket) => {

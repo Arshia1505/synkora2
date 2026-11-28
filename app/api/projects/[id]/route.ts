@@ -219,9 +219,40 @@ export async function DELETE(
             );
         }
 
-        await prisma.project.delete({
-            where: { id: params.id },
-        });
+        await prisma.$transaction([
+            prisma.decisionRecord.updateMany({
+                where: { projectId: params.id },
+                data: { supersededBy: null },
+            }),
+            prisma.componentDecision.deleteMany({
+                where: { decision: { projectId: params.id } },
+            }),
+            prisma.componentMarkdown.deleteMany({
+                where: {
+                    OR: [
+                        { markdown: { projectId: params.id } },
+                        { component: { canvas: { projectId: params.id } } },
+                    ],
+                },
+            }),
+            prisma.decisionMarkdown.deleteMany({
+                where: {
+                    OR: [
+                        { decision: { projectId: params.id } },
+                        { markdown: { projectId: params.id } },
+                    ],
+                },
+            }),
+            prisma.componentCommit.deleteMany({
+                where: {
+                    OR: [
+                        { component: { canvas: { projectId: params.id } } },
+                        { repository: { projectId: params.id } },
+                    ],
+                },
+            }),
+            prisma.project.delete({ where: { id: params.id } }),
+        ]);
 
         return NextResponse.json({ success: true });
     } catch (error) {

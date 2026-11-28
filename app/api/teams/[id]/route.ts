@@ -202,11 +202,13 @@ export async function DELETE(
             );
         }
 
-        await prisma.team.delete({
-            where: {
-                id: params.id,
-            },
-        });
+        await prisma.$transaction([
+            prisma.user.updateMany({
+                where: { defaultTeamId: params.id },
+                data: { defaultTeamId: null },
+            }),
+            prisma.team.delete({ where: { id: params.id } }),
+        ]);
 
         return NextResponse.json({ success: true });
     } catch (error) {

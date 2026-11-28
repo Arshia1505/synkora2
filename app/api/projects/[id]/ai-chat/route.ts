@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { parseJson, serializeJson } from "@/lib/json-storage";
 
 // GET /api/projects/[id]/ai-chat - Get chat history
 export async function GET(
@@ -30,7 +31,12 @@ export async function GET(
             take: 50, // Last 50 messages
         });
 
-        return NextResponse.json({ messages });
+        return NextResponse.json({
+            messages: messages.map((message) => ({
+                ...message,
+                context: parseJson(message.context, null, "AIMessage.context"),
+            })),
+        });
     } catch (error) {
         console.error("Error fetching chat history:", error);
         return NextResponse.json(
@@ -124,6 +130,7 @@ export async function POST(
                 projectId: params.id,
                 role: "user",
                 content: message,
+                context: serializeJson({}),
             },
         });
 
@@ -146,6 +153,12 @@ export async function POST(
                 projectId: params.id,
                 role: "assistant",
                 content: aiResponse,
+                context: serializeJson({
+                    projectName: project.name,
+                    projectDescription: project.description || "",
+                    taskSummary,
+                    teamInfo,
+                }),
             },
         });
 

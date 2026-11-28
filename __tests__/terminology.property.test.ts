@@ -102,6 +102,7 @@ function checkFileForForbiddenTerms(filePath: string): { term: string; line: num
                         !trimmedLine.includes('Link href') && // Route paths (technical)
                         !trimmedLine.includes('router.replace') && // Route paths (technical)
                         !trimmedLine.includes('router.push') && // Route paths (technical)
+                        !trimmedLine.includes('/api/canvas/') && // API route paths (technical)
                         !trimmedLine.includes('createElement(') && // HTML element creation
                         !trimmedLine.includes('<canvas') && // HTML canvas element
                         !trimmedLine.includes('src=') // Image paths (technical)

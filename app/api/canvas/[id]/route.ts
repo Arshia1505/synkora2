@@ -8,6 +8,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { parseJson, serializeJson } from '@/lib/json-storage';
 
 /**
  * GET /api/canvas/[id]
@@ -36,14 +37,17 @@ export async function GET(
         });
 
         if (!canvas) {
-            return NextResponse.json({ error: 'Canvas not found' }, { status: 404 });
+            return NextResponse.json({ error: 'Architecture Map not found' }, { status: 404 });
         }
 
-        return NextResponse.json(canvas);
+        return NextResponse.json({
+            ...canvas,
+            state: parseJson(canvas.state, {}, 'Canvas.state'),
+        });
     } catch (error: any) {
-        console.error('Error fetching canvas:', error);
+        console.error('Error fetching Architecture Map:', error);
         return NextResponse.json(
-            { error: error.message || 'Failed to fetch canvas' },
+            { error: error.message || 'Failed to fetch Architecture Map' },
             { status: 500 }
         );
     }
@@ -71,7 +75,7 @@ export async function PUT(
         const canvas = await prisma.canvas.update({
             where: { id: canvasId },
             data: {
-                state: body.state || {},
+                state: serializeJson(body.state || {}),
                 version: {
                     increment: 1,
                 },
@@ -83,11 +87,14 @@ export async function PUT(
             },
         });
 
-        return NextResponse.json(canvas);
+        return NextResponse.json({
+            ...canvas,
+            state: parseJson(canvas.state, {}, 'Canvas.state'),
+        });
     } catch (error: any) {
-        console.error('Error updating canvas:', error);
+        console.error('Error updating Architecture Map:', error);
         return NextResponse.json(
-            { error: error.message || 'Failed to update canvas' },
+            { error: error.message || 'Failed to update Architecture Map' },
             { status: 500 }
         );
     }

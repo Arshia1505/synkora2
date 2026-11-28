@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { serializeJson } from "@/lib/json-storage";
 import { z } from "zod";
 
 const updateMarkdownSchema = z.object({
@@ -137,10 +138,10 @@ export async function PATCH(
             data: {
                 projectId: markdownFile.projectId,
                 type: "MARKDOWN_UPDATED",
-                data: {
+                data: serializeJson({
                     fileId: updatedFile.id,
                     fileTitle: updatedFile.title,
-                },
+                }),
             },
         });
 
@@ -188,9 +189,11 @@ export async function DELETE(
         }
 
         // Delete the markdown file
-        await prisma.markdownFile.delete({
-            where: { id: params.id },
-        });
+        await prisma.$transaction([
+            prisma.componentMarkdown.deleteMany({ where: { markdownId: params.id } }),
+            prisma.decisionMarkdown.deleteMany({ where: { markdownId: params.id } }),
+            prisma.markdownFile.delete({ where: { id: params.id } }),
+        ]);
 
         return NextResponse.json({ success: true });
     } catch (error) {

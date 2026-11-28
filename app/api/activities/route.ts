@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { parseJson } from "@/lib/json-storage";
 
 // GET /api/activities - Fetch recent activities for user's projects
 export async function GET(request: NextRequest) {
@@ -76,7 +77,10 @@ export async function GET(request: NextRequest) {
         });
 
         return NextResponse.json({
-            activities,
+            activities: activities.map((activity) => ({
+                ...activity,
+                data: parseJson(activity.data, {}, "Activity.data"),
+            })),
             pagination: {
                 total: totalCount,
                 limit,

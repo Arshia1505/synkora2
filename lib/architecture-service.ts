@@ -6,7 +6,23 @@
  */
 
 import { prisma } from './prisma';
+import type { Component as PrismaComponent } from '@prisma/client';
 import type { Component, CreateComponentInput, UpdateComponentInput, ComponentType } from '@/types/architecture';
+import { parseJson, serializeJson } from './json-storage';
+
+function toComponent(component: PrismaComponent): Component {
+    return {
+        ...component,
+        type: component.type as ComponentType,
+        position: parseJson(component.position, { x: 0, y: 0 }, 'Component.position'),
+        metadata: parseJson<Record<string, any> | undefined>(
+            component.metadata,
+            undefined,
+            'Component.metadata'
+        ),
+        description: component.description || undefined,
+    };
+}
 
 /**
  * Generate a unique Component ID
@@ -31,18 +47,12 @@ export async function createComponent(input: CreateComponentInput): Promise<Comp
             name: input.name,
             type: input.type,
             description: input.description,
-            position: input.position as any,
-            metadata: input.metadata || {},
+            position: serializeJson(input.position),
+            metadata: input.metadata ? serializeJson(input.metadata) : null,
         },
     });
 
-    return {
-        ...component,
-        type: component.type as ComponentType,
-        position: component.position as { x: number; y: number },
-        metadata: component.metadata as Record<string, any> | undefined,
-        description: component.description || undefined,
-    };
+    return toComponent(component);
 }
 
 /**
@@ -57,13 +67,7 @@ export async function getComponentByComponentId(componentId: string): Promise<Co
         return null;
     }
 
-    return {
-        ...component,
-        type: component.type as ComponentType,
-        position: component.position as { x: number; y: number },
-        metadata: component.metadata as Record<string, any> | undefined,
-        description: component.description || undefined,
-    };
+    return toComponent(component);
 }
 
 /**
@@ -78,13 +82,7 @@ export async function getComponentById(id: string): Promise<Component | null> {
         return null;
     }
 
-    return {
-        ...component,
-        type: component.type as ComponentType,
-        position: component.position as { x: number; y: number },
-        metadata: component.metadata as Record<string, any> | undefined,
-        description: component.description || undefined,
-    };
+    return toComponent(component);
 }
 
 /**
@@ -96,13 +94,7 @@ export async function getComponentsByCanvasId(canvasId: string): Promise<Compone
         orderBy: { createdAt: 'asc' },
     });
 
-    return components.map((component) => ({
-        ...component,
-        type: component.type as ComponentType,
-        position: component.position as { x: number; y: number },
-        metadata: component.metadata as Record<string, any> | undefined,
-        description: component.description || undefined,
-    }));
+    return components.map(toComponent);
 }
 
 /**
@@ -118,26 +110,21 @@ export async function updateComponent(
             name: input.name,
             type: input.type,
             description: input.description,
-            position: input.position as any,
-            metadata: input.metadata as any,
+            position: input.position ? serializeJson(input.position) : undefined,
+            metadata: input.metadata === undefined ? undefined : serializeJson(input.metadata),
         },
     });
 
-    return {
-        ...component,
-        type: component.type as ComponentType,
-        position: component.position as { x: number; y: number },
-        metadata: component.metadata as Record<string, any> | undefined,
-        description: component.description || undefined,
-    };
+    return toComponent(component);
 }
 
 /**
  * Delete a component
  */
 export async function deleteComponent(id: string): Promise<void> {
-    await prisma.component.delete({
-        where: { id },
+    await prisma["\u0024transaction"](async (transaction) => {
+        await transaction.componentCommit.deleteMany({ where: { componentId: id } });
+        await transaction.component.delete({ where: { id } });
     });
 }
 

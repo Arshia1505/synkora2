@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { z } from 'zod';
+import { parseJson, serializeJson } from '@/lib/json-storage';
 
 const spreadsheetSchema = z.object({
     data: z.any(),
@@ -42,7 +43,7 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
         if (project.spreadsheet) {
             return NextResponse.json({
                 id: project.spreadsheet.id,
-                data: project.spreadsheet.data,
+                data: parseJson(project.spreadsheet.data, null, 'Spreadsheet.data'),
                 category: project.spreadsheet.category
             });
         }
@@ -94,12 +95,12 @@ export async function POST(request: NextRequest, { params }: { params: { id: str
         const spreadsheet = await prisma.spreadsheet.upsert({
             where: { projectId: params.id },
             update: {
-                data: parsed.data,
+                data: serializeJson(parsed.data),
                 category: parsed.category
             },
             create: {
                 projectId: params.id,
-                data: parsed.data,
+                data: serializeJson(parsed.data),
                 category: parsed.category
             },
         });

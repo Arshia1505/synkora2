@@ -1,7 +1,7 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "./auth";
 import { prisma } from "./prisma";
-import { Role } from "@prisma/client";
+import { Role } from "@/types";
 
 /**
  * Get the current user session on the server

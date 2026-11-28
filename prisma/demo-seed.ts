@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
+import { serializeJson } from '../lib/json-storage';
 
 const prisma = new PrismaClient();
 
@@ -133,10 +134,10 @@ async function main() {
         update: {},
         create: {
             projectId: project.id,
-            state: {
+            state: serializeJson({
                 objects: [],
                 version: 1,
-            },
+            }),
             version: 1,
         },
     });
@@ -149,13 +150,13 @@ async function main() {
             name: 'User Service',
             type: 'service',
             description: 'Handles user authentication, profiles, and account management. Provides JWT tokens and manages user sessions.',
-            position: { x: 100, y: 100 },
-            metadata: {
+            position: serializeJson({ x: 100, y: 100 }),
+            metadata: serializeJson({
                 technology: 'Node.js + Express',
                 database: 'PostgreSQL',
                 port: 3001,
                 healthEndpoint: '/health'
-            }
+            })
         },
     });
 
@@ -166,13 +167,13 @@ async function main() {
             name: 'Product Catalog Service',
             type: 'service',
             description: 'Manages product information, categories, inventory, and search functionality. Supports real-time inventory updates.',
-            position: { x: 300, y: 100 },
-            metadata: {
+            position: serializeJson({ x: 300, y: 100 }),
+            metadata: serializeJson({
                 technology: 'Python + FastAPI',
                 database: 'PostgreSQL + Elasticsearch',
                 port: 3002,
                 features: ['search', 'filtering', 'recommendations']
-            }
+            })
         },
     });
 
@@ -183,13 +184,13 @@ async function main() {
             name: 'Order Management Service',
             type: 'service',
             description: 'Processes orders, manages shopping carts, handles payments, and tracks order fulfillment.',
-            position: { x: 500, y: 100 },
-            metadata: {
+            position: serializeJson({ x: 500, y: 100 }),
+            metadata: serializeJson({
                 technology: 'Java + Spring Boot',
                 database: 'PostgreSQL',
                 port: 3003,
                 integrations: ['Stripe', 'PayPal', 'Shipping APIs']
-            }
+            })
         },
     });
 
@@ -200,12 +201,12 @@ async function main() {
             name: 'Payment Gateway',
             type: 'external',
             description: 'Third-party payment processing service (Stripe) for secure transaction handling.',
-            position: { x: 700, y: 100 },
-            metadata: {
+            position: serializeJson({ x: 700, y: 100 }),
+            metadata: serializeJson({
                 provider: 'Stripe',
                 features: ['credit cards', 'digital wallets', 'subscriptions'],
                 compliance: ['PCI DSS']
-            }
+            })
         },
     });
 
@@ -216,12 +217,12 @@ async function main() {
             name: 'Notification Service',
             type: 'service',
             description: 'Handles email, SMS, and push notifications. Manages notification templates and delivery tracking.',
-            position: { x: 100, y: 300 },
-            metadata: {
+            position: serializeJson({ x: 100, y: 300 }),
+            metadata: serializeJson({
                 technology: 'Node.js + Bull Queue',
                 providers: ['SendGrid', 'Twilio', 'Firebase'],
                 port: 3005
-            }
+            })
         },
     });
 
@@ -232,12 +233,12 @@ async function main() {
             name: 'Web Application',
             type: 'ui',
             description: 'React-based customer-facing web application with responsive design and real-time features.',
-            position: { x: 300, y: 300 },
-            metadata: {
+            position: serializeJson({ x: 300, y: 300 }),
+            metadata: serializeJson({
                 technology: 'React + Next.js',
                 features: ['SSR', 'PWA', 'real-time updates'],
                 deployment: 'Vercel'
-            }
+            })
         },
     });
 
@@ -248,12 +249,12 @@ async function main() {
             name: 'Admin Dashboard',
             type: 'ui',
             description: 'Internal admin interface for managing products, orders, users, and system monitoring.',
-            position: { x: 500, y: 300 },
-            metadata: {
+            position: serializeJson({ x: 500, y: 300 }),
+            metadata: serializeJson({
                 technology: 'React + Material-UI',
                 features: ['analytics', 'user management', 'order tracking'],
                 access: 'internal only'
-            }
+            })
         },
     });
 
@@ -264,13 +265,13 @@ async function main() {
             name: 'Main Database',
             type: 'database',
             description: 'Primary PostgreSQL database cluster with read replicas for high availability and performance.',
-            position: { x: 700, y: 300 },
-            metadata: {
+            position: serializeJson({ x: 700, y: 300 }),
+            metadata: serializeJson({
                 technology: 'PostgreSQL 14',
                 configuration: 'Master-Slave with 2 read replicas',
                 backup: 'Daily automated backups',
                 monitoring: 'Prometheus + Grafana'
-            }
+            })
         },
     });
 
@@ -281,12 +282,12 @@ async function main() {
             name: 'Redis Cache',
             type: 'database',
             description: 'In-memory cache for session storage, product data, and real-time features.',
-            position: { x: 100, y: 500 },
-            metadata: {
+            position: serializeJson({ x: 100, y: 500 }),
+            metadata: serializeJson({
                 technology: 'Redis Cluster',
                 useCases: ['sessions', 'product cache', 'real-time data'],
                 persistence: 'RDB + AOF'
-            }
+            })
         },
     });
 
@@ -297,12 +298,12 @@ async function main() {
             name: 'API Gateway',
             type: 'service',
             description: 'Central entry point for all API requests. Handles authentication, rate limiting, and request routing.',
-            position: { x: 300, y: 500 },
-            metadata: {
+            position: serializeJson({ x: 300, y: 500 }),
+            metadata: serializeJson({
                 technology: 'Kong Gateway',
                 features: ['rate limiting', 'authentication', 'load balancing'],
                 port: 8000
-            }
+            })
         },
     });
 
@@ -319,7 +320,7 @@ async function main() {
             consequences: 'Positive: Better scalability, team autonomy, technology flexibility. Negative: Increased complexity in service communication, distributed system challenges, need for service mesh.',
             status: 'ACCEPTED',
             createdBy: alice.id,
-            tags: ['architecture', 'scalability', 'microservices'],
+            tags: serializeJson(['architecture', 'scalability', 'microservices']),
         },
     });
 
@@ -333,7 +334,7 @@ async function main() {
             consequences: 'Positive: Data consistency, rich feature set, good performance. Negative: Need to manage multiple database technologies, potential complexity in data synchronization.',
             status: 'ACCEPTED',
             createdBy: bob.id,
-            tags: ['database', 'postgresql', 'data-architecture'],
+            tags: serializeJson(['database', 'postgresql', 'data-architecture']),
         },
     });
 
@@ -347,7 +348,7 @@ async function main() {
             consequences: 'Positive: Scalable, stateless, cross-platform. Negative: Token management complexity, need for proper secret rotation, larger token size than session IDs.',
             status: 'ACCEPTED',
             createdBy: alice.id,
-            tags: ['authentication', 'security', 'jwt'],
+            tags: serializeJson(['authentication', 'security', 'jwt']),
         },
     });
 
@@ -357,11 +358,11 @@ async function main() {
             title: 'Integrate Stripe for Payment Processing',
             context: 'We need a reliable, secure payment processing solution that supports multiple payment methods and international transactions.',
             decision: 'Use Stripe as our primary payment processor with PayPal as a secondary option.',
-            rationale: 'Stripe offers: 1) Comprehensive API and documentation, 2) PCI compliance handled by provider, 3) Support for multiple payment methods, 4) International support, 5) Strong fraud detection.',
+            rationale: 'Stripe offers: 1) Comprehensive API references, 2) PCI compliance handled by provider, 3) Support for multiple payment methods, 4) International support, 5) Strong fraud detection.',
             consequences: 'Positive: Reduced compliance burden, reliable service, good developer experience. Negative: Transaction fees, vendor lock-in, dependency on third-party service.',
             status: 'ACCEPTED',
             createdBy: bob.id,
-            tags: ['payments', 'stripe', 'integration'],
+            tags: serializeJson(['payments', 'stripe', 'integration']),
         },
     });
 
@@ -375,7 +376,7 @@ async function main() {
             consequences: 'Positive: Better SEO, performance, developer productivity. Negative: Learning curve for team, framework-specific patterns, build complexity.',
             status: 'ACCEPTED',
             createdBy: carol.id,
-            tags: ['frontend', 'react', 'nextjs', 'seo'],
+            tags: serializeJson(['frontend', 'react', 'nextjs', 'seo']),
         },
     });
 
@@ -483,8 +484,8 @@ All services expose /health endpoints for Kubernetes liveness and readiness prob
     const apiDoc = await prisma.markdownFile.create({
         data: {
             projectId: project.id,
-            title: 'API Documentation',
-            content: `# API Documentation
+            title: 'API System Knowledge',
+            content: `# API System Knowledge
 
 ## Authentication
 All API requests require a valid JWT token in the Authorization header:
@@ -557,7 +558,7 @@ All APIs return consistent error responses:
         create: {
             projectId: project.id,
             category: 'metrics',
-            data: {
+            data: serializeJson({
                 title: 'System Metrics Dashboard',
                 rows: [
                     ['Service', 'Response Time (ms)', 'Error Rate (%)', 'Throughput (req/s)', 'Uptime (%)'],
@@ -567,7 +568,7 @@ All APIs return consistent error responses:
                     ['Notification Service', '80', '0.5', '600', '99.7'],
                     ['API Gateway', '25', '0.1', '2000', '99.95'],
                 ],
-            },
+            }),
         },
     });
 
@@ -575,7 +576,7 @@ All APIs return consistent error responses:
 
     // Create Git Repository
     const gitRepo = await prisma.gitRepository.create({
-        data: {
+        data: serializeJson({
             projectId: project.id,
             githubRepoId: '12345',
             owner: 'synkora-team',
@@ -583,7 +584,7 @@ All APIs return consistent error responses:
             fullName: 'synkora-team/ecommerce-platform',
             accessToken: 'encrypted_token_placeholder',
             lastSyncedAt: new Date(),
-        },
+        }),
     });
 
     // Create Git Commits
@@ -826,7 +827,10 @@ All APIs return consistent error responses:
                     completedBy: 'David Thompson',
                 },
             },
-        ],
+        ].map((activity) => ({
+            ...activity,
+            data: serializeJson(activity.data),
+        })),
     });
 
     console.log('✅ Created activity timeline entries');

@@ -167,7 +167,7 @@ export default function DebugInvitationsPage() {
                 <ul className="text-sm space-y-2 list-disc list-inside">
                     <li>
                         <strong>Email mismatch:</strong> The invitation email must
-                        exactly match the user's registered email
+                        exactly match the user&apos;s registered email
                     </li>
                     <li>
                         <strong>No account:</strong> The invited person needs to
@@ -177,7 +177,7 @@ export default function DebugInvitationsPage() {
                         <strong>Expired:</strong> Invitations expire after 7 days
                     </li>
                     <li>
-                        <strong>Already a member:</strong> Can't invite existing team
+                        <strong>Already a member:</strong> Can&apos;t invite existing team
                         members
                     </li>
                 </ul>

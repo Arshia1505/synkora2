@@ -140,7 +140,7 @@ export function ConnectGitHubModal({
                                 Manage Connections
                             </Button>
                         </div>
-                        <p className="text-xs text-muted-foreground mt-3">If you've already connected GitHub, try refreshing the modal or reconnecting from Account Settings.</p>
+                        <p className="text-xs text-muted-foreground mt-3">If you&apos;ve already connected GitHub, try refreshing the modal or reconnecting from Account Settings.</p>
                     </div>
                 ) : (
                     <>

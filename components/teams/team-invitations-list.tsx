@@ -120,7 +120,7 @@ export function TeamInvitationsList() {
                             <div className="flex-1 min-w-0">
                                 <h3 className="font-semibold text-lg">{invitation.team.name}</h3>
                                 <p className="text-sm text-muted-foreground mt-1">
-                                    You've been invited to join this team as a{" "}
+                                    You&apos;ve been invited to join this team as a{" "}
                                     <Badge variant="secondary" className="ml-1">
                                         {invitation.role}
                                     </Badge>

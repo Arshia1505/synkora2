@@ -77,6 +77,13 @@ npm run dev
 
 8. Open [http://localhost:3000](http://localhost:3000) in your browser
 
+### Docker Compose
+
+Copy `.env.example` to `.env`, set a strong `NEXTAUTH_SECRET` and any required provider
+credentials, then run `docker compose up`. Compose starts PostgreSQL and the WebSocket
+service, synchronizes the Prisma schema, builds the app, and serves it on the configured
+`NEXT_PORT`.
+
 ## Project Structure
 
 ```

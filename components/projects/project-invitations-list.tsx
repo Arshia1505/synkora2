@@ -133,7 +133,7 @@ export function ProjectInvitationsList() {
                                     </p>
                                 )}
                                 <p className="text-sm text-muted-foreground mt-1">
-                                    You've been invited to collaborate as a{" "}
+                                    You&apos;ve been invited to collaborate as a{" "}
                                     <Badge variant="secondary" className="ml-1">
                                         {invitation.role}
                                     </Badge>

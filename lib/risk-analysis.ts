@@ -8,6 +8,7 @@
  */
 
 import { prisma } from './prisma';
+import { parseJson } from './json-storage';
 
 export interface RiskFactor {
     type: 'high_churn' | 'low_decision_coverage' | 'high_coupling';
@@ -114,7 +115,7 @@ async function calculateCoupling(componentId: string): Promise<number> {
 
     // Parse canvas state to count arrows/connections to/from this component
     // tldraw stores shapes in the state object
-    const state = canvas.state as any;
+    const state = parseJson<Record<string, any>>(canvas.state, {}, 'Canvas.state');
     let connectionCount = 0;
 
     // Check if state has the expected structure
@@ -271,7 +272,7 @@ export async function calculateComponentRisk(componentId: string): Promise<Compo
     if (decisionSeverity !== 'low') {
         riskFactors.push({
             type: 'low_decision_coverage',
-            description: `Low decision documentation: ${decisionCount} decision${decisionCount === 1 ? '' : 's'}`,
+            description: `Low decision system knowledge: ${decisionCount} decision${decisionCount === 1 ? '' : 's'}`,
             metric: decisionCount,
             severity: decisionSeverity,
         });

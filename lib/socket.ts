@@ -17,7 +17,7 @@ const getReconnectionDelay = (attempt: number): number => {
 /**
  * Get or create Socket.io client instance with authentication
  */
-export const getSocket = (token?: string): Socket => {
+export const getSocket = (): Socket => {
     if (!socket) {
         // Use standalone WebSocket server URL if provided, otherwise default to same origin
         const url = process.env.NEXT_PUBLIC_WEBSOCKET_URL || window.location.origin;
@@ -26,13 +26,11 @@ export const getSocket = (token?: string): Socket => {
 
         socket = io(url, {
             autoConnect: false, // We'll connect manually after setting auth
+            withCredentials: true,
             reconnection: true,
             reconnectionDelay: 1000,
             reconnectionDelayMax: 30000,
             reconnectionAttempts: Infinity,
-            auth: {
-                token: token || "",
-            },
         });
 
         socket.on("connect", () => {
@@ -101,11 +99,10 @@ export const getSocket = (token?: string): Socket => {
 /**
  * Connect the socket with authentication token
  */
-export const connectSocket = (token: string): Socket => {
-    const socketInstance = getSocket(token);
+export const connectSocket = (): Socket => {
+    const socketInstance = getSocket();
 
     if (!socketInstance.connected) {
-        socketInstance.auth = { token };
         socketInstance.connect();
     }
 

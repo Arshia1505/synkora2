@@ -226,7 +226,7 @@ export function MarkdownFileList({
                                         <div className="flex items-start gap-2 p-2 bg-amber-50 border border-amber-200 rounded text-xs text-amber-800">
                                             <AlertCircle className="h-4 w-4 flex-shrink-0 mt-0.5" />
                                             <span>
-                                                Documents without links will be marked as "Orphaned". Consider linking to at least one component or decision.
+                                                Documents without links will be marked as &quot;Orphaned&quot;. Consider linking to at least one component or decision.
                                             </span>
                                         </div>
                                     )}

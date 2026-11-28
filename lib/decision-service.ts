@@ -6,6 +6,7 @@
  */
 
 import { prisma } from './prisma';
+import { parseJson, serializeJson } from './json-storage';
 import {
     DecisionRecord,
     DecisionRecordWithRelations,
@@ -86,7 +87,7 @@ export async function createDecision(
             consequences: input.consequences,
             status: input.status || 'PROPOSED',
             createdBy: input.createdBy,
-            tags: input.tags || [],
+            tags: serializeJson(input.tags || []),
         },
     });
 
@@ -134,6 +135,7 @@ export async function updateDecision(
         where: { id: decisionId },
         data: {
             ...updates,
+            tags: updates.tags === undefined ? undefined : serializeJson(updates.tags),
             updatedAt: new Date(),
         },
     });
@@ -187,9 +189,28 @@ export async function getDecisionById(
 
     return {
         ...decision,
+        tags: parseJson<string[]>(decision.tags, [], 'DecisionRecord.tags'),
         linkedComponentIds: decision.componentDecisions.map((cd) => cd.componentId),
-        supersededByRecord: decision.supersededByRecord || null,
-        supersedesRecord: decision.supersedesRecords[0] || null,
+        supersededByRecord: decision.supersededByRecord
+            ? {
+                ...decision.supersededByRecord,
+                tags: parseJson<string[]>(
+                    decision.supersededByRecord.tags,
+                    [],
+                    'DecisionRecord.tags'
+                ),
+            }
+            : null,
+        supersedesRecord: decision.supersedesRecords[0]
+            ? {
+                ...decision.supersedesRecords[0],
+                tags: parseJson<string[]>(
+                    decision.supersedesRecords[0].tags,
+                    [],
+                    'DecisionRecord.tags'
+                ),
+            }
+            : null,
     };
 }
 
@@ -221,9 +242,28 @@ export async function getDecisionsByComponent(
 
     return componentDecisions.map((cd) => ({
         ...cd.decision,
+        tags: parseJson<string[]>(cd.decision.tags, [], 'DecisionRecord.tags'),
         linkedComponentIds: cd.decision.componentDecisions.map((c) => c.componentId),
-        supersededByRecord: cd.decision.supersededByRecord || null,
-        supersedesRecord: cd.decision.supersedesRecords[0] || null,
+        supersededByRecord: cd.decision.supersededByRecord
+            ? {
+                ...cd.decision.supersededByRecord,
+                tags: parseJson<string[]>(
+                    cd.decision.supersededByRecord.tags,
+                    [],
+                    'DecisionRecord.tags'
+                ),
+            }
+            : null,
+        supersedesRecord: cd.decision.supersedesRecords[0]
+            ? {
+                ...cd.decision.supersedesRecords[0],
+                tags: parseJson<string[]>(
+                    cd.decision.supersedesRecords[0].tags,
+                    [],
+                    'DecisionRecord.tags'
+                ),
+            }
+            : null,
     }));
 }
 
@@ -255,9 +295,28 @@ export async function getDecisionsByProject(
 
     return decisions.map((decision) => ({
         ...decision,
+        tags: parseJson<string[]>(decision.tags, [], 'DecisionRecord.tags'),
         linkedComponentIds: decision.componentDecisions.map((cd) => cd.componentId),
-        supersededByRecord: decision.supersededByRecord || null,
-        supersedesRecord: decision.supersedesRecords[0] || null,
+        supersededByRecord: decision.supersededByRecord
+            ? {
+                ...decision.supersededByRecord,
+                tags: parseJson<string[]>(
+                    decision.supersededByRecord.tags,
+                    [],
+                    'DecisionRecord.tags'
+                ),
+            }
+            : null,
+        supersedesRecord: decision.supersedesRecords[0]
+            ? {
+                ...decision.supersedesRecords[0],
+                tags: parseJson<string[]>(
+                    decision.supersedesRecords[0].tags,
+                    [],
+                    'DecisionRecord.tags'
+                ),
+            }
+            : null,
     }));
 }
 
@@ -447,7 +506,8 @@ export async function deleteDecision(decisionId: string): Promise<void> {
         );
     }
 
-    await prisma.decisionRecord.delete({
-        where: { id: decisionId },
-    });
+    await prisma.$transaction([
+        prisma.componentDecision.deleteMany({ where: { decisionId } }),
+        prisma.decisionRecord.delete({ where: { id: decisionId } }),
+    ]);
 }

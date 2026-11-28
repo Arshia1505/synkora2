@@ -12,18 +12,37 @@ export type {
     ProjectInvitation,
     Task,
     Canvas,
+    Component,
+    DecisionRecord,
+    Discussion,
+    DiscussionMessage,
     MarkdownFile,
     Spreadsheet,
     GitRepository,
     GitCommit,
     AIMessage,
     Activity,
-    Role,
-    TaskStatus,
-    TaskPriority,
-    ActivityType,
-    InvitationStatus,
 } from '@prisma/client';
+
+export const Role = {
+    OWNER: 'OWNER',
+    EDITOR: 'EDITOR',
+    VIEWER: 'VIEWER',
+} as const;
+
+export type Role = (typeof Role)[keyof typeof Role];
+export type TaskStatus = 'TODO' | 'IN_PROGRESS' | 'UNDER_REVIEW' | 'DONE';
+export type TaskPriority = 'LOW' | 'MEDIUM' | 'HIGH';
+export type ActivityType =
+    | 'TASK_CREATED'
+    | 'TASK_UPDATED'
+    | 'TASK_COMPLETED'
+    | 'GIT_COMMIT'
+    | 'MARKDOWN_CREATED'
+    | 'MARKDOWN_UPDATED'
+    | 'AI_SUGGESTION'
+    | 'MEMBER_JOINED';
+export type InvitationStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED' | 'EXPIRED';
 
 // Type aliases for common use cases
 export type UserWithRelations = Prisma.UserGetPayload<{

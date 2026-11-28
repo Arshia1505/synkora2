@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
+import { serializeJson } from '../lib/json-storage';
 
 const prisma = new PrismaClient();
 
@@ -169,10 +170,10 @@ async function main() {
         update: {},
         create: {
             projectId: project.id,
-            state: {
+            state: serializeJson({
                 objects: [],
                 version: 1,
-            },
+            }),
             version: 1,
         },
     });
@@ -203,14 +204,14 @@ async function main() {
         update: {},
         create: {
             projectId: project.id,
-            data: {
+            data: serializeJson({
                 rows: [
                     ['Task', 'Status', 'Priority', 'Assignee'],
                     ['Set up authentication', 'In Progress', 'High', 'Alice'],
                     ['Design database schema', 'Done', 'High', 'Bob'],
                     ['Build Execution Board', 'To Do', 'Medium', 'Bob'],
                 ],
-            },
+            }),
         },
     });
 
@@ -221,11 +222,11 @@ async function main() {
         data: {
             projectId: project.id,
             type: 'TASK_CREATED',
-            data: {
+            data: serializeJson({
                 taskId: task1.id,
                 taskTitle: task1.title,
                 createdBy: user1.name,
-            },
+            }),
         },
     });
 
@@ -233,11 +234,11 @@ async function main() {
         data: {
             projectId: project.id,
             type: 'TASK_COMPLETED',
-            data: {
+            data: serializeJson({
                 taskId: task2.id,
                 taskTitle: task2.title,
                 completedBy: user2.name,
-            },
+            }),
         },
     });
 
@@ -245,11 +246,11 @@ async function main() {
         data: {
             projectId: project.id,
             type: 'MARKDOWN_CREATED',
-            data: {
+            data: serializeJson({
                 fileId: markdown.id,
                 fileName: markdown.title,
                 createdBy: user1.name,
-            },
+            }),
         },
     });
 
@@ -275,9 +276,9 @@ async function main() {
         data: {
             projectId: project.id,
             type: 'MEMBER_JOINED',
-            data: {
+            data: serializeJson({
                 userName: user3.name,
-            },
+            }),
         },
     });
 
@@ -285,11 +286,11 @@ async function main() {
         data: {
             projectId: project.id,
             type: 'TASK_UPDATED',
-            data: {
+            data: serializeJson({
                 taskId: task1.id,
                 taskTitle: task1.title,
                 updatedBy: user1.name,
-            },
+            }),
         },
     });
 

@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { z } from 'zod';
+import { serializeJson } from '@/lib/json-storage';
 import {
     createComponent,
     getComponentsByCanvasId,
@@ -65,7 +66,7 @@ export async function GET(
             canvas = await prisma.canvas.create({
                 data: {
                     projectId: params.id,
-                    state: { elements: [], appState: {}, files: {} },
+                    state: serializeJson({ elements: [], appState: {}, files: {} }),
                 },
             });
         }
@@ -136,7 +137,7 @@ export async function POST(
             canvas = await prisma.canvas.create({
                 data: {
                     projectId: params.id,
-                    state: { elements: [], appState: {}, files: {} },
+                    state: serializeJson({ elements: [], appState: {}, files: {} }),
                 },
             });
         }

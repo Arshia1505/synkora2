@@ -216,10 +216,10 @@ const TermsAndConditions = () => {
 						isDark={isDark}
 					>
 						<p className="mb-2">
-							This Synkora Terms of Service ("Agreement") is entered into by
+							This Synkora Terms of Service (&quot;Agreement&quot;) is entered into by
 							and between Synkora Technologies or its affiliate identified in an
-							Order ("Synkora") and the entity or person placing an order for or
-							accessing the Service ("Customer" or "you").
+							Order (&quot;Synkora&quot;) and the entity or person placing an order for or
+							accessing the Service (&quot;Customer&quot; or &quot;you&quot;).
 						</p>
 						<p className="mb-2">
 							By accepting this Agreement, or by accessing or using the Service,
@@ -327,7 +327,7 @@ const TermsAndConditions = () => {
 						isDark={isDark}
 					>
 						<p>
-							Synkora provides the Service "as is" and disclaims all warranties to
+							Synkora provides the Service &quot;as is&quot; and disclaims all warranties to
 							the fullest extent permitted by law. Synkora shall not be liable for
 							indirect, incidental, or consequential damages arising from the use
 							of the Service.

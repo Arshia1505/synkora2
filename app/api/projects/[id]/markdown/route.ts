@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { serializeJson } from "@/lib/json-storage";
 import { z } from "zod";
 
 const createMarkdownSchema = z.object({
@@ -212,12 +213,12 @@ export async function POST(
             data: {
                 projectId,
                 type: "MARKDOWN_CREATED",
-                data: {
+                data: serializeJson({
                     fileId: markdownFile.id,
                     fileTitle: markdownFile.title,
                     userId: user.id,
                     userName: user.name || user.email,
-                },
+                }),
             },
         });
 

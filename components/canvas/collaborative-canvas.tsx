@@ -49,7 +49,7 @@ export function CollaborativeCanvas({ canvasId }: CollaborativeCanvasProps) {
                 setStore(newStore);
                 setIsLoading(false);
             } catch (error) {
-                console.error('Error initializing canvas:', error);
+                console.error('Error initializing Architecture Map:', error);
                 // Create store anyway even if loading fails
                 const newStore = createTLStore({ shapeUtils: defaultShapeUtils });
                 setStore(newStore);
@@ -83,9 +83,9 @@ export function CollaborativeCanvas({ canvasId }: CollaborativeCanvasProps) {
                             state: snapshot,
                         }),
                     });
-                    console.log('Canvas auto-saved');
+                    console.log('Architecture Map auto-saved');
                 } catch (error) {
-                    console.error('Error auto-saving canvas:', error);
+                    console.error('Error auto-saving Architecture Map:', error);
                 }
             }, 2000); // Save 2 seconds after last change
         };

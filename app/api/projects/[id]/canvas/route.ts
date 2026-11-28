@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { z } from 'zod';
 import { validateArchitectureMapElements } from '@/lib/architecture-validation';
+import { parseJson, serializeJson } from '@/lib/json-storage';
 
 // Excalidraw state schema - stored within the existing 'state' field
 const canvasStateSchema = z.object({
@@ -58,7 +59,11 @@ export async function GET(
 
         // Return canvas state or empty state if not exists
         if (project.canvas && project.canvas.state) {
-            const state = project.canvas.state as any;
+            const state = parseJson<Record<string, any>>(
+                project.canvas.state,
+                {},
+                'Canvas.state'
+            );
 
             return NextResponse.json({
                 id: project.canvas.id,
@@ -168,14 +173,14 @@ export async function POST(
                 projectId: params.id,
             },
             update: {
-                state: canvasState,
+                state: serializeJson(canvasState),
                 version: {
                     increment: 1,
                 },
             },
             create: {
                 projectId: params.id,
-                state: canvasState,
+                state: serializeJson(canvasState),
                 version: 1,
             },
         });

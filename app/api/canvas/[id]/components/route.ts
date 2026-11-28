@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { parseJson } from '@/lib/json-storage';
 
 export async function GET(
     request: NextRequest,
@@ -30,7 +31,7 @@ export async function GET(
         });
 
         if (!canvas) {
-            return NextResponse.json({ error: 'Canvas not found' }, { status: 404 });
+            return NextResponse.json({ error: 'Architecture Map not found' }, { status: 404 });
         }
 
         // Verify user has access to the project
@@ -54,9 +55,13 @@ export async function GET(
         }
 
         // Return components
-        return NextResponse.json(canvas.components);
+        return NextResponse.json(canvas.components.map((component) => ({
+            ...component,
+            position: parseJson(component.position, { x: 0, y: 0 }, 'Component.position'),
+            metadata: parseJson(component.metadata, null, 'Component.metadata'),
+        })));
     } catch (error) {
-        console.error('Error fetching canvas components:', error);
+        console.error('Error fetching Architecture Map components:', error);
         return NextResponse.json(
             { error: 'Internal server error' },
             { status: 500 }

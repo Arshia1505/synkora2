@@ -2,6 +2,7 @@ import { getServerSession } from 'next-auth';
 import { redirect } from 'next/navigation';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { serializeJson } from '@/lib/json-storage';
 import { CollaborativeCanvas } from '@/components/canvas/collaborative-canvas';
 import { ComponentList } from '@/components/canvas/component-list';
 import { ExportProjectButton } from '@/components/projects/export-project-button';
@@ -58,7 +59,7 @@ export default async function CanvasPage({ params }: CanvasPageProps) {
         canvas = await prisma.canvas.create({
             data: {
                 projectId: params.projectId,
-                state: {},
+                state: serializeJson({}),
                 version: 0,
             },
         });

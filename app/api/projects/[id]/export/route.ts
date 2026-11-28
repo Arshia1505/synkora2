@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { parseJson } from '@/lib/json-storage';
 
 /**
  * GET /api/projects/[id]/export
@@ -93,7 +94,7 @@ export async function GET(
             },
             canvas: project.canvas ? {
                 id: project.canvas.id,
-                state: project.canvas.state,
+                state: parseJson(project.canvas.state, {}, 'Canvas.state'),
                 version: project.canvas.version,
             } : null,
             components: project.canvas?.components.map(component => ({
@@ -102,8 +103,8 @@ export async function GET(
                 name: component.name,
                 type: component.type,
                 description: component.description,
-                position: component.position,
-                metadata: component.metadata,
+                position: parseJson(component.position, { x: 0, y: 0 }, 'Component.position'),
+                metadata: parseJson(component.metadata, null, 'Component.metadata'),
                 linkedDecisions: component.decisionComponents.map(dc => ({
                     id: dc.decision.id,
                     title: dc.decision.title,
@@ -112,7 +113,7 @@ export async function GET(
                     decision: dc.decision.decision,
                     rationale: dc.decision.rationale,
                     consequences: dc.decision.consequences,
-                    tags: dc.decision.tags,
+                    tags: parseJson<string[]>(dc.decision.tags, [], 'DecisionRecord.tags'),
                     createdAt: dc.decision.createdAt,
                     updatedAt: dc.decision.updatedAt,
                     supersededById: dc.decision.supersededBy,
@@ -126,7 +127,7 @@ export async function GET(
                 decision: decision.decision,
                 rationale: decision.rationale,
                 consequences: decision.consequences,
-                tags: decision.tags,
+                tags: parseJson<string[]>(decision.tags, [], 'DecisionRecord.tags'),
                 createdAt: decision.createdAt,
                 updatedAt: decision.updatedAt,
                 supersededById: decision.supersededBy,

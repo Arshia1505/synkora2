@@ -107,11 +107,19 @@ export async function DELETE(
         }
 
         // Delete the GitHub repository connection
-        await prisma.gitRepository.deleteMany({
-            where: {
-                projectId: projectId,
-            },
+        const repository = await prisma.gitRepository.findUnique({
+            where: { projectId },
+            select: { id: true },
         });
+
+        if (repository) {
+            await prisma.$transaction([
+                prisma.componentCommit.deleteMany({
+                    where: { repositoryId: repository.id },
+                }),
+                prisma.gitRepository.delete({ where: { id: repository.id } }),
+            ]);
+        }
 
         return NextResponse.json({ success: true });
     } catch (error) {

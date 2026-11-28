@@ -1,7 +1,7 @@
 const { createServer } = require("http");
 const { parse } = require("url");
 const next = require("next");
-const { verify } = require("jsonwebtoken");
+const { authenticateSocket } = require("./lib/socket-auth");
 
 const dev = process.env.NODE_ENV !== "production";
 const hostname = "localhost";
@@ -48,34 +48,7 @@ app.prepare().then(() => {
         // Map<projectId, Map<socketId, { userId, userName, userImage }>>
         projectRooms = new Map();
 
-        // Middleware for authentication
-        io.use(async (socket, next) => {
-            try {
-                const token = socket.handshake.auth.token;
-
-                if (!token) {
-                    return next(new Error("Authentication required"));
-                }
-
-                // Verify the JWT token directly using the NEXTAUTH_SECRET
-                const decoded = verify(token, process.env.NEXTAUTH_SECRET);
-
-                if (!decoded || !decoded.id) {
-                    return next(new Error("Invalid token"));
-                }
-
-                // Attach user info to socket
-                socket.userId = decoded.id;
-                socket.userName = decoded.name || "Anonymous";
-                socket.userEmail = decoded.email;
-                socket.userImage = decoded.picture || decoded.image;
-
-                next();
-            } catch (error) {
-                console.error("Socket authentication error:", error);
-                next(new Error("Authentication failed"));
-            }
-        });
+        io.use(authenticateSocket);
 
         io.on("connection", (socket) => {
             console.log(`Client connected: ${socket.id} (User: ${socket.userName})`);
@@ -298,7 +271,8 @@ app.prepare().then(() => {
             // Start GitHub sync in production
             if (!dev) {
                 try {
-                    const { startPeriodicSync } = require("./lib/github-sync");
+                    require("tsx/cjs");
+                    const { startPeriodicSync } = require("./lib/github-sync.ts");
                     startPeriodicSync();
                     console.log(`> GitHub sync service started`);
                 } catch (error) {
